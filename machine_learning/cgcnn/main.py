@@ -81,11 +81,15 @@ parser.add_argument('--disable-save-torch', action='store_true',
                     help='Do not save processed crystal graphs as .pt files')
 parser.add_argument('--clean-torch', action='store_true',
                     help='Clean processed crystal graph .pt files')
+parser.add_argument('--seed', default=42, type=int, metavar='N',
+                    help='random seed for the train/val/test split and for '
+                         'weight initialisation (default: 42)')
 
 args = parser.parse_args(sys.argv[1:])
 
 args.cuda = not args.disable_cuda and torch.cuda.is_available()
 device = torch.device('cuda' if args.cuda else 'cpu')
+torch.manual_seed(args.seed)
 
 if args.task == 'regression':
     best_mae_error = 1e10
@@ -98,7 +102,8 @@ def main():
 
     # load data
     dataset = CIFData(*args.data_options,
-                      disable_save_torch=args.disable_save_torch)
+                      disable_save_torch=args.disable_save_torch,
+                      random_seed=args.seed)
     train_loader, val_loader, test_loader = get_train_val_test_loader(
         dataset=dataset,
         batch_size=args.batch_size,

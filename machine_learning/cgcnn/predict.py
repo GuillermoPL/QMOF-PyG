@@ -53,7 +53,8 @@ def main():
     global args, model_args, best_mae_error
 
     # load data
-    dataset = CIFData(args.cifpath, disable_save_torch=args.disable_save_torch)
+    dataset = CIFData(args.cifpath, disable_save_torch=args.disable_save_torch,
+                      random_seed=getattr(model_args, 'seed', 42))
 
     if args.train_val_test:
         train_loader, val_loader, test_loader = get_train_val_test_loader(
