@@ -81,11 +81,19 @@ parser.add_argument('--disable-save-torch', action='store_true',
                     help='Do not save processed crystal graphs as .pt files')
 parser.add_argument('--clean-torch', action='store_true',
                     help='Clean processed crystal graph .pt files')
+parser.add_argument('--seed', default=42, type=int, metavar='N',
+                    help='random seed for the train/val/test split and for '
+                         'weight initialisation (default: 42)')
+parser.add_argument('--max-num-nbr', default=12, type=int, metavar='N',
+                    help='max number of neighbors per atom in the crystal graph (default: 12)')
+parser.add_argument('--radius', default=8., type=float, metavar='R',
+                    help='cutoff radius in Angstrom for the neighbor search (default: 8)')
 
 args = parser.parse_args(sys.argv[1:])
 
 args.cuda = not args.disable_cuda and torch.cuda.is_available()
 device = torch.device('cuda' if args.cuda else 'cpu')
+torch.manual_seed(args.seed)
 
 if args.task == 'regression':
     best_mae_error = 1e10
@@ -98,7 +106,9 @@ def main():
 
     # load data
     dataset = CIFData(*args.data_options,
-                      disable_save_torch=args.disable_save_torch)
+                      disable_save_torch=args.disable_save_torch,
+                      random_seed=args.seed,
+                      max_num_nbr=args.max_num_nbr, radius=args.radius)
     train_loader, val_loader, test_loader = get_train_val_test_loader(
         dataset=dataset,
         batch_size=args.batch_size,
@@ -148,7 +158,7 @@ def main():
         os.mkdir('output')
 
     # make and clean torch files if needed
-    torch_data_path = os.path.join(args.data_options[0], 'cifdata')
+    torch_data_path = dataset.torch_data_path
     if args.clean_torch and os.path.exists(torch_data_path):
         shutil.rmtree(torch_data_path)
     if os.path.exists(torch_data_path) and not args.clean_torch:

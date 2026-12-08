@@ -53,7 +53,10 @@ def main():
     global args, model_args, best_mae_error
 
     # load data
-    dataset = CIFData(args.cifpath, disable_save_torch=args.disable_save_torch)
+    dataset = CIFData(args.cifpath, disable_save_torch=args.disable_save_torch,
+                      random_seed=getattr(model_args, 'seed', 42),
+                      max_num_nbr=getattr(model_args, 'max_num_nbr', 12),
+                      radius=getattr(model_args, 'radius', 8.))
 
     if args.train_val_test:
         train_loader, val_loader, test_loader = get_train_val_test_loader(
@@ -78,7 +81,7 @@ def main():
         os.mkdir('output')
 
     # make and clean torch files if needed
-    torch_data_path = os.path.join(args.cifpath, 'cifdata')
+    torch_data_path = dataset.torch_data_path
     if args.clean_torch and os.path.exists(torch_data_path):
         shutil.rmtree(torch_data_path)
     if os.path.exists(torch_data_path) and not args.clean_torch:

@@ -248,7 +248,11 @@ class CIFData(Dataset):
         assert os.path.exists(atom_init_file), 'atom_init.json does not exist!'
         self.ari = AtomCustomJSONInitializer(atom_init_file)
         self.gdf = GaussianDistance(dmin=dmin, dmax=self.radius, step=step)
-        self.torch_data_path = os.path.join(self.root_dir, 'cifdata')
+        # graphs depend on these settings: non-default values get their own cache folder
+        default = (max_num_nbr, radius, dmin, step) == (12, 8, 0, 0.2)
+        cache_name = 'cifdata' if default else 'cifdata_nbr{}_r{}_dmin{}_step{}'.format(
+            max_num_nbr, radius, dmin, step)
+        self.torch_data_path = os.path.join(self.root_dir, cache_name)
 
     def len(self):
         return len(self.id_prop_data)
